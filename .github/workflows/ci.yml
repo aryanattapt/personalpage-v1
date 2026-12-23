@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: Lint, type check, tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync SvelteKit
+        run: pnpm exec svelte-kit sync
+
+      - name: Type check
+        run: pnpm exec svelte-check --tsconfig ./tsconfig.json
+
+      - name: ESLint
+        run: pnpm exec eslint src
+
+      - name: Prettier
+        run: pnpm exec prettier --check src
+
+      - name: Unit tests
+        run: node --test $(find src -name '*.test.ts')
+
+      - name: Build
+        run: pnpm exec vite build
