@@ -1,0 +1,24 @@
+services:
+  apt-prd-personalpage:
+    image: apt-prd-personalpage:latest
+    container_name: apt-prd-personalpage
+    build:
+      context: . # Use an image built from the specified dockerfile in the current directory.
+      dockerfile: Dockerfile
+      args:
+        DOCKER_BUILDKIT: 0
+    env_file: 
+      - .env
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '0.1'
+          memory: 128M
+    networks:
+        - apt-prd-public
+
+networks:
+  apt-prd-public:
+    name: apt-prd-public
+    external: true
