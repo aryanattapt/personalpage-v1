@@ -4,7 +4,7 @@ FROM node:20-slim AS builder
 WORKDIR /app
 
 # Copy only package files first to leverage Docker's layer cache
-COPY package.json pnpm-lock.yaml* ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
 
 # Install dependencies (using pnpm if lockfile exists, else npm)
 RUN if [ -f pnpm-lock.yaml ]; then \
